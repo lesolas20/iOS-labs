@@ -18,6 +18,7 @@ final class BreedViewModel: ObservableObject {
     private let service: BreedServicing
     private let notifier: NotificationServicing
     private var task: Task<Void, Never>?
+    private(set) var task: Task<Void, Never>?
 
     init(
         service: BreedServicing = BreedService(),

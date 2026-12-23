@@ -1,6 +1,6 @@
 import Foundation
 
-enum BreedServiceError: LocalizedError {
+enum BreedServiceError: LocalizedError, Equatable {
     case invalidResponse
     case notFound
     case http(status: Int)
