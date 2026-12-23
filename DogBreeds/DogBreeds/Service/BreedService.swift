@@ -7,9 +7,9 @@ enum BreedServiceError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .invalidResponse: return "The server returned an invalid response."
-        case .notFound: return "No breed exists with this ID."
-        case .http(let status): return "Request failed with HTTP status \(status)."
+        case .invalidResponse: return String(localized: "The server returned an invalid response.")
+        case .notFound: return String(localized: "No breed exists with this ID.")
+        case .http(let status): return String(localized: "Request failed with HTTP status \(status).")
         }
     }
 }

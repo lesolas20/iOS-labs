@@ -39,7 +39,9 @@ final class BreedViewModel: ObservableObject {
 
     func load() {
         guard let id = parsedID else {
-            state = .failed("Enter a number between \(Self.idRange.lowerBound) and \(Self.idRange.upperBound).")
+            state = .failed(
+                String(localized: "Enter a number between \(Self.idRange.lowerBound) and \(Self.idRange.upperBound).")
+            )
             return
         }
 
@@ -78,6 +80,6 @@ final class BreedViewModel: ObservableObject {
         guard permission == .granted else { return }
 
         // Failing to post the notification is not worth surfacing to the user.
-        try? await notifier.send(title: "Breed loaded", body: breed.name)
+        try? await notifier.send(title: String(localized: "Breed loaded"), body: breed.name)
     }
 }

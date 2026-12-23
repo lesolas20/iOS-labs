@@ -110,7 +110,7 @@ private struct BreedDetailView: View {
 
                 if showDetails {
                     field("Also known as", breed.altNames)
-                    field("Life span", breed.lifeSpan.map { "\($0) years" })
+                    field("Life span", breed.lifeSpan.map { String(localized: "\($0) years") })
                     field("Origin", breed.origin)
                     field("Temperament", breed.temperament)
                 }
@@ -127,7 +127,7 @@ private struct BreedDetailView: View {
 
     /// Renders a labeled value, skipping missing or empty values.
     @ViewBuilder
-    private func field(_ title: String, _ value: String?) -> some View {
+    private func field(_ title: LocalizedStringKey, _ value: String?) -> some View {
         if let value, !value.isEmpty {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)

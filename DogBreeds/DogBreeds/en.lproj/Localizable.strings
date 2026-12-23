@@ -1,0 +1,35 @@
+/* ContentView */
+"Dog Breeds" = "Dog Breeds";
+"Settings" = "Settings";
+"Breed ID (1-600)" = "Breed ID (1-600)";
+"Fetch" = "Fetch";
+"Enter a breed ID to load its details." = "Enter a breed ID to load its details.";
+"Notifications are disabled, so you will not be notified when a breed is loaded." = "Notifications are disabled, so you will not be notified when a breed is loaded.";
+"Open Settings" = "Open Settings";
+
+/* SettingsView */
+"Done" = "Done";
+"Show detailed information" = "Show detailed information";
+
+/* BreedDetailView field titles */
+"ID" = "ID";
+"Also known as" = "Also known as";
+"Life span" = "Life span";
+"Origin" = "Origin";
+"Temperament" = "Temperament";
+"Description" = "Description";
+"History" = "History";
+
+/* %@ is a range such as "10-14" */
+"%@ years" = "%@ years";
+
+/* BreedViewModel: %1$lld is the lower bound, %2$lld the upper bound */
+"Enter a number between %lld and %lld." = "Enter a number between %1$lld and %2$lld.";
+
+/* BreedServiceError */
+"The server returned an invalid response." = "The server returned an invalid response.";
+"No breed exists with this ID." = "No breed exists with this ID.";
+"Request failed with HTTP status %lld." = "Request failed with HTTP status %lld.";
+
+/* Notification title */
+"Breed loaded" = "Breed loaded";
