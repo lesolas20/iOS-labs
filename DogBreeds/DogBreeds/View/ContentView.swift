@@ -2,6 +2,8 @@ import SwiftUI
 
 struct ContentView: View {
     @StateObject private var viewModel = BreedViewModel()
+    @EnvironmentObject private var settings: SettingsViewModel
+    @State private var showingSettings = false
 
     var body: some View {
         NavigationView {
@@ -12,6 +14,20 @@ struct ContentView: View {
             }
             .padding()
             .navigationTitle("Dog Breeds")
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button {
+                        showingSettings = true
+                    } label: {
+                        Image(systemName: "gear")
+                    }
+                    .accessibilityLabel("Settings")
+                }
+            }
+            .sheet(isPresented: $showingSettings) {
+                SettingsView()
+                    .environmentObject(settings)
+            }
         }
         .navigationViewStyle(.stack)
     }
@@ -39,7 +55,7 @@ struct ContentView: View {
         case .loading:
             ProgressView()
         case .loaded(let breed):
-            BreedDetailView(breed: breed)
+            BreedDetailView(breed: breed, showDetails: settings.showDetailedInformation)
         case .failed(let message):
             Text(message)
                 .foregroundColor(.red)
@@ -50,6 +66,7 @@ struct ContentView: View {
 
 private struct BreedDetailView: View {
     let breed: Breed
+    let showDetails: Bool
 
     var body: some View {
         ScrollView {
@@ -59,12 +76,19 @@ private struct BreedDetailView: View {
                     .bold()
 
                 field("ID", breed.id)
-                field("Also known as", breed.altNames)
-                field("Life span", breed.lifeSpan.map { "\($0) years" })
-                field("Origin", breed.origin)
-                field("Temperament", breed.temperament)
+
+                if showDetails {
+                    field("Also known as", breed.altNames)
+                    field("Life span", breed.lifeSpan.map { "\($0) years" })
+                    field("Origin", breed.origin)
+                    field("Temperament", breed.temperament)
+                }
+
                 field("Description", breed.description)
-                field("History", breed.history)
+
+                if showDetails {
+                    field("History", breed.history)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
