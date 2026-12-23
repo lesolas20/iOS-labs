@@ -4,11 +4,14 @@ struct ContentView: View {
     @StateObject private var viewModel = BreedViewModel()
     @EnvironmentObject private var settings: SettingsViewModel
     @State private var showingSettings = false
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         NavigationView {
             VStack(spacing: 16) {
                 inputRow
+                notificationWarning
                 content
                 Spacer(minLength: 0)
             }
@@ -30,6 +33,13 @@ struct ContentView: View {
             }
         }
         .navigationViewStyle(.stack)
+        // Runs on appear and on every scene phase change, so returning from
+        // iOS Settings re-checks the permission.
+        .task(id: scenePhase) {
+            if scenePhase == .active {
+                await viewModel.refreshNotificationPermission()
+            }
+        }
     }
 
     private var inputRow: some View {
@@ -60,6 +70,27 @@ struct ContentView: View {
             Text(message)
                 .foregroundColor(.red)
                 .multilineTextAlignment(.center)
+        }
+    }
+
+    @ViewBuilder
+    private var notificationWarning: some View {
+        if viewModel.notificationsDenied {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Notifications are disabled, so you will not be notified when a breed is loaded.")
+                    .font(.footnote)
+
+                Button("Open Settings") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        openURL(url)
+                    }
+                }
+                .font(.footnote.bold())
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(12)
+            .background(Color.orange.opacity(0.15))
+            .cornerRadius(8)
         }
     }
 }

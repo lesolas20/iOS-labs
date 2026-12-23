@@ -13,12 +13,18 @@ final class BreedViewModel: ObservableObject {
 
     @Published var idText = ""
     @Published private(set) var state: State = .idle
+    @Published private(set) var notificationPermission: NotificationPermission = .notDetermined
 
     private let service: BreedServicing
+    private let notifier: NotificationServicing
     private var task: Task<Void, Never>?
 
-    init(service: BreedServicing = BreedService()) {
+    init(
+        service: BreedServicing = BreedService(),
+        notifier: NotificationServicing = NotificationService()
+    ) {
         self.service = service
+        self.notifier = notifier
     }
 
     var parsedID: Int? {
@@ -44,6 +50,7 @@ final class BreedViewModel: ObservableObject {
             do {
                 let breed = try await service.fetchBreed(id: id)
                 state = .loaded(breed)
+                await notifyLoaded(breed)
             } catch is CancellationError {
                 // Superseded by a newer request; keep the newer state.
             } catch let error as URLError where error.code == .cancelled {
@@ -52,5 +59,25 @@ final class BreedViewModel: ObservableObject {
                 state = .failed(error.localizedDescription)
             }
         }
+    }
+
+    /// Call when the app becomes active, as the user may have changed the permission in iOS Settings.
+    func refreshNotificationPermission() async {
+        notificationPermission = await notifier.permission()
+    }
+
+    /// Never throws: a notification problem must not turn a successful load into an error state.
+    private func notifyLoaded(_ breed: Breed) async {
+        var permission = await notifier.permission()
+
+        if permission == .notDetermined {
+            permission = await notifier.requestPermission() ? .granted : .denied
+        }
+        notificationPermission = permission
+
+        guard permission == .granted else { return }
+
+        // Failing to post the notification is not worth surfacing to the user.
+        try? await notifier.send(title: "Breed loaded", body: breed.name)
     }
 }
